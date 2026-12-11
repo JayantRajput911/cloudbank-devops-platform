@@ -1,0 +1,112 @@
+
+services:
+
+  account-service:
+    build:
+      context: ./application/account-service
+      dockerfile: Dockerfile
+    image: cloudbank-account:v1
+    ports:
+      - "5001:5001"
+    restart: unless-stopped
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:5001/ready', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+
+    depends_on:
+      postgres:
+        condition: service_healthy        
+    networks:
+      - cloudbank-network
+
+  transaction-service:
+    build:
+      context: ./application/transaction-service
+      dockerfile: Dockerfile
+    image: cloudbank-transaction:v1
+    ports:
+      - "5002:5002"
+    restart: unless-stopped
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:5002/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - cloudbank-network
+
+  notification-service:
+    build:
+      context: ./application/notification-service
+      dockerfile: Dockerfile
+    image: cloudbank-notification:v1
+    ports:
+      - "5003:5003"
+    restart: unless-stopped
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:5003/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - cloudbank-network
+
+  
+  postgres:
+    image: postgres:16-alpine
+    container_name: cloudbank-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - cloudbank-network
+      
+
+networks:
+  cloudbank-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
