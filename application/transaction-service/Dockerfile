@@ -1,16 +1,34 @@
 
-FROM python:3.12-slim
+# Stage 1: Builder
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+FROM python:3.12-slim AS builder
 
-WORKDIR /app
+WORKDIR /build
+
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 
 COPY requirements.txt .
 
-RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m venv /opt/venv
+
+RUN /opt/venv/bin/pip install \
+    --no-cache-dir \
+    -r requirements.txt
+
+
+# Stage 2: Runtime
+
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH"
+
+WORKDIR /app
 
 RUN useradd --create-home --uid 10001 appuser
+
+COPY --from=builder /opt/venv /opt/venv
 
 COPY --chown=appuser:appuser app.py db.py ./
 

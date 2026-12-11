@@ -47,3 +47,6 @@ Thumbs.db
 # IDE settings
 .vscode/
 .idea/
+
+# Generated security scan reports
+security/reports/

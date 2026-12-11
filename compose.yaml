@@ -5,7 +5,7 @@ services:
     build:
       context: ./application/account-service
       dockerfile: Dockerfile
-    image: cloudbank-account:v1
+    image: cloudbank-account:v2
     restart: unless-stopped
     init: true
     healthcheck:
@@ -37,7 +37,7 @@ services:
       context: ./application/transaction-service
       dockerfile: Dockerfile
 
-    image: cloudbank-transaction:v1
+    image: cloudbank-transaction:v2
 
     restart: unless-stopped
     init: true
@@ -74,7 +74,7 @@ services:
       context: ./application/notification-service
       dockerfile: Dockerfile
 
-    image: cloudbank-notification:v1
+    image: cloudbank-notification:v2
 
     restart: unless-stopped
     init: true
