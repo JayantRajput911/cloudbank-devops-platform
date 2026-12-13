@@ -53,3 +53,19 @@ variable "enable_nat_gateway" {
   default     = false
 }
 
+variable "ecr_repository_names" {
+  description = "CloudBank microservice ECR repositories"
+  type        = set(string)
+
+  default = [
+    "account-service",
+    "transaction-service",
+    "notification-service"
+  ]
+}
+
+variable "ecr_image_retention_count" {
+  description = "Number of recent images to retain"
+  type        = number
+  default     = 10
+}

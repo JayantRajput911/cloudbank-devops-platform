@@ -12,3 +12,11 @@ module "vpc" {
   enable_nat_gateway    = var.enable_nat_gateway
 }
 
+module "ecr" {
+  source = "../../modules/ecr"
+
+  project_name          = var.project_name
+  environment           = var.environment
+  repository_names      = var.ecr_repository_names
+  image_retention_count = var.ecr_image_retention_count
+}

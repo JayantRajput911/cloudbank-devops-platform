@@ -17,3 +17,13 @@ output "database_subnet_ids" {
 output "nat_gateway_id" {
   value = module.vpc.nat_gateway_id
 }
+
+output "ecr_repository_urls" {
+  description = "CloudBank ECR repository URLs"
+  value       = module.ecr.repository_urls
+}
+
+output "ecr_repository_arns" {
+  description = "CloudBank ECR repository ARNs"
+  value       = module.ecr.repository_arns
+}
