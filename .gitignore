@@ -50,3 +50,10 @@ Thumbs.db
 
 # Generated security scan reports
 security/reports/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+backend.hcl
