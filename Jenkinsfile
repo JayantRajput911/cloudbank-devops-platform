@@ -15,6 +15,7 @@ pipeline {
 
     environment {
         PROJECT_NAME = 'cloudbank'
+        AWS_REGION = 'ap-south-1'
     }
 
     stages {
@@ -30,7 +31,7 @@ pipeline {
                         returnStdout: true
                     ).trim()
 
-                    env.IMAGE_TAG = "sha-${env.COMMIT_SHA}"
+                    env.IMAGE_TAG = "sha-${env.COMMIT_SHA}-${env.BUILD_NUMBER}"
                 }
 
                 echo "Git Commit: ${env.COMMIT_SHA}"
@@ -110,6 +111,46 @@ pipeline {
                 '''
             }
         }
+
+       stage('Push Images to ECR') {
+    steps {
+        withCredentials([usernamePassword(
+            credentialsId: 'cloudbank-ecr',
+            usernameVariable: 'AWS_ACCESS_KEY_ID',
+            passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+        )]) {
+            sh '''#!/bin/bash
+                set +x
+                set -euo pipefail
+
+                ACCOUNT_ID=$(aws sts get-caller-identity \
+                    --query Account --output text)
+
+                REGISTRY="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+
+                export DOCKER_CONFIG=$(mktemp -d)
+                trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+
+                aws ecr get-login-password --region "$AWS_REGION" | \
+                    docker login --username AWS --password-stdin "$REGISTRY"
+
+                for SERVICE in account transaction notification
+                do
+                    LOCAL_IMAGE="$PROJECT_NAME-$SERVICE:$IMAGE_TAG"
+                    ECR_IMAGE="$REGISTRY/cloudbank/$SERVICE-service:$IMAGE_TAG"
+
+                    docker tag "$LOCAL_IMAGE" "$ECR_IMAGE"
+
+                    docker push "$ECR_IMAGE"
+
+                    echo "$ECR_IMAGE" >> ecr-images.txt
+                done
+            '''
+        }
+
+        archiveArtifacts artifacts: 'ecr-images.txt'
+    }
+}
 
         stage('Generate Release Manifest') {
             steps {
