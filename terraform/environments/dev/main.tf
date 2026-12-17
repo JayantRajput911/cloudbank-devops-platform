@@ -31,3 +31,13 @@ module "eks" {
 
   depends_on = [module.vpc]
 }
+
+module "rds" {
+  source = "../../modules/rds"
+
+  name                  = "${var.project_name}-${var.environment}-db"
+  vpc_id                = module.vpc.vpc_id
+  database_subnet_ids   = module.vpc.database_subnet_ids
+  eks_security_group_id = module.eks.cluster_security_group_id
+  instance_class        = var.rds_instance_class
+}

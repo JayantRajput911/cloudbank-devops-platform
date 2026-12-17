@@ -78,3 +78,8 @@ variable "eks_version" {
 variable "eks_admin_cidr" {
   type = string
 }
+
+variable "rds_instance_class" {
+  type    = string
+  default = "db.t4g.micro"
+}

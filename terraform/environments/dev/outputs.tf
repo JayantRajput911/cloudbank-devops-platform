@@ -43,3 +43,15 @@ output "eks_node_group_name" {
 output "eks_operator_name" {
   value = module.eks.operator_name
 }
+
+output "rds_address" {
+  value = module.rds.db_address
+}
+
+output "rds_port" {
+  value = module.rds.db_port
+}
+
+output "rds_secret_arn" {
+  value = module.rds.db_secret_arn
+}
