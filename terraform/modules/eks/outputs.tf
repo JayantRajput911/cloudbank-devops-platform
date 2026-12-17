@@ -1,0 +1,15 @@
+output "cluster_name" {
+  value = aws_eks_cluster.main.name
+}
+
+output "cluster_endpoint" {
+  value = aws_eks_cluster.main.endpoint
+}
+
+output "node_group_name" {
+  value = aws_eks_node_group.workers.node_group_name
+}
+
+output "operator_name" {
+  value = aws_iam_user.operator.name
+}

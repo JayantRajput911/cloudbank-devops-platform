@@ -50,7 +50,7 @@ variable "database_subnet_cidrs" {
 variable "enable_nat_gateway" {
   description = "Enable NAT Gateway for private workloads"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "ecr_repository_names" {
@@ -68,4 +68,13 @@ variable "ecr_image_retention_count" {
   description = "Number of recent images to retain"
   type        = number
   default     = 10
+}
+
+variable "eks_version" {
+  type    = string
+  default = "1.36"
+}
+
+variable "eks_admin_cidr" {
+  type = string
 }

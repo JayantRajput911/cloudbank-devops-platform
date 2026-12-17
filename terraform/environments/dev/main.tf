@@ -20,3 +20,14 @@ module "ecr" {
   repository_names      = var.ecr_repository_names
   image_retention_count = var.ecr_image_retention_count
 }
+
+module "eks" {
+  source = "../../modules/eks"
+
+  cluster_name       = "${var.project_name}-${var.environment}-eks"
+  cluster_version    = var.eks_version
+  private_subnet_ids = module.vpc.private_subnet_ids
+  admin_cidr         = var.eks_admin_cidr
+
+  depends_on = [module.vpc]
+}
