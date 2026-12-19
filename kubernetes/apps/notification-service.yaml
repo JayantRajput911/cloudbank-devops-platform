@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: notification-service
+  namespace: cloudbank
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: notification-service
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  template:
+    metadata:
+      labels:
+        app: notification-service
+
+    spec:
+      automountServiceAccountToken: false
+
+      containers:
+        - name: notification-service
+          image: 650357661809.dkr.ecr.ap-south-1.amazonaws.com/cloudbank/notification-service:sha-b774ebaf26dc075cb4c91da2e6ffdbe61107b3c1-3
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 5003
+
+          envFrom:
+            - configMapRef:
+                name: cloudbank-db-config
+            - secretRef:
+                name: notification-db-secret
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 8
+
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+
+          volumeMounts:
+            - name: rds-ca
+              mountPath: /etc/rds-ca
+              readOnly: true
+
+      volumes:
+        - name: rds-ca
+          configMap:
+            name: rds-ca
+
+---
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: notification-service
+  namespace: cloudbank
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: notification-service
+
+  ports:
+    - name: http
+      port: 5003
+      targetPort: http
