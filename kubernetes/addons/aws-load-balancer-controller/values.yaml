@@ -1,0 +1,11 @@
+clusterName: cloudbank-dev-eks
+
+region: ap-south-1
+
+vpcId: vpc-0d398409ee51f9d89
+
+replicaCount: 2
+
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller
