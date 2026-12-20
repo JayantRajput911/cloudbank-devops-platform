@@ -1,0 +1,53 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+
+metadata:
+  name: cloudbank-ingress
+  namespace: cloudbank
+
+  annotations:
+    alb.ingress.kubernetes.io/load-balancer-name: cloudbank-dev-alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/subnets: subnet-03e26eba6dd5b8e64,subnet-015b12887b341b19f
+    alb.ingress.kubernetes.io/healthcheck-path: /ready
+    alb.ingress.kubernetes.io/inbound-cidrs: YOUR_PUBLIC_IP/32
+
+    alb.ingress.kubernetes.io/transforms.account-service: >
+      [{"type":"url-rewrite","urlRewriteConfig":{"rewrites":[{"regex":"^/account/?(.*)$","replace":"/$1"}]}}]
+
+    alb.ingress.kubernetes.io/transforms.transaction-service: >
+      [{"type":"url-rewrite","urlRewriteConfig":{"rewrites":[{"regex":"^/transaction/?(.*)$","replace":"/$1"}]}}]
+
+    alb.ingress.kubernetes.io/transforms.notification-service: >
+      [{"type":"url-rewrite","urlRewriteConfig":{"rewrites":[{"regex":"^/notification/?(.*)$","replace":"/$1"}]}}]
+
+spec:
+  ingressClassName: alb
+
+  rules:
+    - http:
+        paths:
+          - path: /account
+            pathType: Prefix
+            backend:
+              service:
+                name: account-service
+                port:
+                  number: 5001
+
+          - path: /transaction
+            pathType: Prefix
+            backend:
+              service:
+                name: transaction-service
+                port:
+                  number: 5002
+
+          - path: /notification
+            pathType: Prefix
+            backend:
+              service:
+                name: notification-service
+                port:
+                  number: 5003
