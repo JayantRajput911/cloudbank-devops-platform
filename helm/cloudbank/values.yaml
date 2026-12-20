@@ -3,3 +3,9 @@ replicaCount: 2
 image:
   registry: 650357661809.dkr.ecr.ap-south-1.amazonaws.com
   tag: sha-b774ebaf26dc075cb4c91da2e6ffdbe61107b3c1-3
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 50
